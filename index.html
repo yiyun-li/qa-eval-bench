@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA Factual Evaluation Bench</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .input-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .input-chip input, .input-chip select {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      width: 92px;
+    }
+    .input-chip select { width: auto; cursor: pointer; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--surface-muted); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-success {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .btn-success:hover { background: #15803d; border-color: #15803d; }
+
+    /* Progress bar strip */
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 16px auto 150px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+
+    /* Rubric */
+    .rubric-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .rubric-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rubric-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .rubric-item {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .rubric-score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+    .rubric-note {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 13px;
+    }
+    .hidden { display: none !important; }
+
+    /* Item Header + Question + Reference */
+    .item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge-done { background: var(--green-soft); color: var(--green); }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-neutral { background: var(--surface-muted); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+    }
+    .question-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 14px;
+      white-space: pre-wrap;
+    }
+    .reference-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .reference-box .section-label { color: var(--amber-text); }
+    .reference-text {
+      font-size: 14.5px;
+      color: #451a03;
+      white-space: pre-wrap;
+    }
+
+    /* Responses Side-by-Side */
+    .responses-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .resp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .resp-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .resp-header.side-a { background: var(--primary-soft); color: var(--primary); }
+    .resp-header.side-b { background: var(--teal-soft); color: var(--teal); }
+    .resp-body {
+      padding: 15px 17px;
+      font-size: 14.5px;
+      color: var(--text);
+      line-height: 1.68;
+      overflow-wrap: anywhere;
+    }
+    .resp-body p { margin: 0 0 10px; }
+    .resp-body p:last-child { margin-bottom: 0; }
+    .resp-body ul, .resp-body ol { margin: 4px 0 10px; padding-left: 22px; }
+    .resp-body li { margin-bottom: 4px; }
+
+    /* Sticky Bottom Rating Dock */
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .dock-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .rating-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rating-label {
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .rating-label.side-a { color: var(--primary); }
+    .rating-label.side-b { color: var(--teal); }
+    .score-btn {
+      min-width: 38px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      padding: 0 10px;
+    }
+    .score-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .score-btn.active-a {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .score-btn.active-b {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .score-btn.active-w {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .note-input {
+      flex: 1 1 220px;
+      min-width: 180px;
+      height: 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-muted);
+    }
+    .note-input:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); background: #fff; }
+    .warn-inline {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--amber-text);
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    /* Modals (Navigator Grid + Export) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 22px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; margin: 0; }
+    .grid-pills {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .pill {
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill:hover { border-color: var(--primary); }
+    .pill.rated { background: var(--green-soft); border-color: #86efac; color: #166534; }
+    .pill.current { outline: 2.5px solid var(--primary); outline-offset: 1px; }
+    .pill.inconsistent { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+
+    .export-stats {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      z-index: 80;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 900px) {
+      .responses-grid { grid-template-columns: 1fr; }
+      .rubric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-pills { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .container { margin-bottom: 220px; }
+    }
+    @media (max-width: 520px) {
+      .rubric-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="t-title">QA 事实准确性盲评工具</span>
+    </div>
+    <div class="controls">
+      <label class="input-chip" title="Rater ID">
+        <span id="t-rater-lbl">评审编号</span>
+        <input id="rater-input" type="text" placeholder="如 R1 / 张三" maxlength="32" />
+      </label>
+      <label class="input-chip">
+        <span id="t-batch-lbl">范围</span>
+        <select id="batch-select">
+          <option value="all" id="t-opt-all">全部 (1–100)</option>
+          <option value="1" id="t-opt-b1">上半场 (1–50)</option>
+          <option value="2" id="t-opt-b2">下半场 (51–100)</option>
+        </select>
+      </label>
+      <button class="btn" id="btn-grid">
+        <span id="progress-label">0 / 100</span>
+      </button>
+      <button class="btn btn-success" id="btn-export">导出结果</button>
+      <button class="btn" id="btn-import">导入进度</button>
+      <input id="import-file" type="file" accept=".json" class="hidden" />
+      <button class="btn" id="btn-lang">EN</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+
+<div class="container">
+  <!-- Rubric -->
+  <div class="card">
+    <div class="rubric-header" id="rubric-toggle">
+      <div class="rubric-title">
+        <span id="t-rubric-title">评分标准（0–3 分事实准确度与要点覆盖）</span>
+        <span class="badge badge-neutral" id="rubric-toggle-hint">点击折叠</span>
+      </div>
+      <span style="font-size:12px; color:var(--text-subtle);" id="t-kb-hint">快捷键：← 上一题 · → 下一题 · Enter 下一未评题</span>
+    </div>
+    <div id="rubric-body">
+      <div class="rubric-grid">
+        <div class="rubric-item"><span class="rubric-score">0</span><span id="t-r0">事实错误、答非所问，或拒答/无有效内容。</span></div>
+        <div class="rubric-item"><span class="rubric-score">1</span><span id="t-r1">部分相关，但遗漏参考答案的核心事实，或含明显事实错误。</span></div>
+        <div class="rubric-item"><span class="rubric-score">2</span><span id="t-r2">基本准确并切中问题，仅有次要遗漏。</span></div>
+        <div class="rubric-item"><span class="rubric-score">3</span><span id="t-r3">准确、完整，与参考答案核心事实一致。</span></div>
+      </div>
+      <div class="rubric-note" id="t-rubric-note">
+        <strong>注意：</strong>本题库完全盲评，A/B 顺序随机打乱。请<strong>只根据事实准确性与参考要点覆盖</strong>打分——不要仅因回答更长、分点更多就给高分；简明但准确的回答同样可以得 3 分。所有进度自动保存在浏览器本地。
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading / Error -->
+  <div class="card hidden" id="status-card" style="text-align:center; padding:32px;"></div>
+
+  <!-- Active Item -->
+  <div id="eval-area" class="hidden">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="item-meta">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge" id="item-id-badge">E001</span>
+          <span class="badge badge-neutral" id="item-pos-badge">1 / 100</span>
+          <span class="badge badge-neutral" id="item-status-badge">未评</span>
+        </div>
+        <span style="font-size:12px; color:var(--text-subtle);" id="autosave-hint">自动保存已开启</span>
+      </div>
+      <div class="section-label" id="t-q-lbl">Question / 问题</div>
+      <div class="question-text" id="question-text"></div>
+      <div class="reference-box">
+        <div class="section-label" id="t-ref-lbl">Reference Answer / 参考答案</div>
+        <div class="reference-text" id="reference-text"></div>
+      </div>
+    </div>
+
+    <div class="responses-grid">
+      <div class="resp-card">
+        <div class="resp-header side-a">
+          <span>Response A</span>
+          <span id="badge-a-score" class="badge badge-neutral">—</span>
+        </div>
+        <div class="resp-body" id="resp-a-body"></div>
+      </div>
+      <div class="resp-card">
+        <div class="resp-header side-b">
+          <span>Response B</span>
+          <span id="badge-b-score" class="badge badge-neutral">—</span>
+        </div>
+        <div class="resp-body" id="resp-b-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sticky Rating Dock -->
+<div class="dock hidden" id="dock">
+  <div class="dock-inner">
+    <div class="dock-row">
+      <div class="rating-group">
+        <span class="rating-label side-a" id="t-sa-lbl">A 评分:</span>
+        <button class="score-btn" data-side="A" data-val="0">0</button>
+        <button class="score-btn" data-side="A" data-val="1">1</button>
+        <button class="score-btn" data-side="A" data-val="2">2</button>
+        <button class="score-btn" data-side="A" data-val="3">3</button>
+      </div>
+      <div class="rating-group">
+        <span class="rating-label side-b" id="t-sb-lbl">B 评分:</span>
+        <button class="score-btn" data-side="B" data-val="0">0</button>
+        <button class="score-btn" data-side="B" data-val="1">1</button>
+        <button class="score-btn" data-side="B" data-val="2">2</button>
+        <button class="score-btn" data-side="B" data-val="3">3</button>
+      </div>
+      <div class="rating-group">
+        <span class="rating-label" id="t-w-lbl">更优:</span>
+        <button class="score-btn" data-winner="A" id="btn-w-a">A 更好</button>
+        <button class="score-btn" data-winner="tie" id="btn-w-t">平局</button>
+        <button class="score-btn" data-winner="B" id="btn-w-b">B 更好</button>
+      </div>
+    </div>
+    <div class="dock-row">
+      <input class="note-input" id="note-input" type="text" placeholder="可选备注（如：参考答案有误、回答截断等）" maxlength="200" />
+      <span class="warn-inline hidden" id="consistency-warn">⚠️ 分数与胜负不一致，请确认</span>
+      <div style="display:flex; gap:8px; margin-left:auto;">
+        <button class="btn" id="btn-prev">← 上一题</button>
+        <button class="btn btn-primary" id="btn-next-unrated">下一未评题 ↵</button>
+        <button class="btn" id="btn-next">下一题 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navigator Modal -->
+<div class="modal-backdrop hidden" id="grid-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="t-grid-title">题目导航</h3>
+      <button class="btn" id="btn-close-grid">关闭</button>
+    </div>
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:13px; color:var(--text-muted);">
+      <span id="grid-summary"></span>
+      <label style="cursor:pointer; user-select:none;">
+        <input type="checkbox" id="filter-unrated" /> <span id="t-only-unrated">仅显示未评</span>
+      </label>
+    </div>
+    <div class="grid-pills" id="grid-pills"></div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-backdrop hidden" id="export-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="t-exp-title">导出评分结果</h3>
+      <button class="btn" id="btn-close-export">关闭</button>
+    </div>
+    <div class="export-stats" id="export-stats"></div>
+    <div class="export-actions">
+      <button class="btn btn-primary" id="btn-dl-json">下载 JSON（推荐）</button>
+      <button class="btn" id="btn-dl-csv">下载 CSV</button>
+      <button class="btn" id="btn-copy-json">复制 JSON 到剪贴板</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-subtle); margin-top:12px;" id="t-exp-hint">
+      请将下载的 JSON 文件（或复制的文本）发回给实验组织者即可自动汇总分析。
+    </p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const I18N = {
+    zh: {
+      title: "QA 事实准确性盲评工具",
+      raterLbl: "评审编号",
+      raterPh: "如 R1 / 姓名缩写",
+      batchLbl: "范围",
+      optAll: "全部 (1–100)",
+      optB1: "上半场 (1–50)",
+      optB2: "下半场 (51–100)",
+      exportBtn: "导出结果",
+      importBtn: "导入进度",
+      langBtn: "EN",
+      rubricTitle: "评分标准（0–3 分事实准确度与要点覆盖）",
+      collapse: "点击折叠",
+      expand: "点击展开",
+      kbHint: "快捷键：← 上一题 · → 下一题 · Enter 下一未评题",
+      r0: "事实错误、答非所问，或拒答/无有效内容。",
+      r1: "部分相关，但遗漏参考答案的核心事实，或含明显事实错误。",
+      r2: "基本准确并切中问题，仅有次要遗漏。",
+      r3: "准确、完整，与参考答案核心事实一致。",
+      rubricNote: "<strong>注意：</strong>本题库完全盲评，A/B 顺序随机打乱。请<strong>只根据事实准确性与参考要点覆盖</strong>打分——不要仅因回答更长、分点更多就给高分；简明但准确的回答同样可以得 3 分。所有进度自动保存在浏览器本地。",
+      qLbl: "Question / 问题",
+      refLbl: "Reference Answer / 参考答案",
+      unrated: "未评",
+      rated: "已评 ✓",
+      autosave: "浏览器本地自动保存",
+      saLbl: "A 评分:",
+      sbLbl: "B 评分:",
+      wLbl: "更优:",
+      wA: "A 更好",
+      wT: "平局",
+      wB: "B 更好",
+      notePh: "可选备注（如：参考答案有误、回答截断等）",
+      warnInconsistent: "⚠️ 分数与胜负方向不一致，请确认",
+      prev: "← 上一题",
+      nextUnrated: "下一未评题 ↵",
+      next: "下一题 →",
+      gridTitle: "题目导航",
+      close: "关闭",
+      onlyUnrated: "仅显示未评",
+      expTitle: "导出评分结果",
+      dlJson: "下载 JSON（推荐）",
+      dlCsv: "下载 CSV",
+      copyJson: "复制 JSON 到剪贴板",
+      expHint: "请将下载的 JSON 文件（或复制的文本）发回给实验组织者即可汇总统计。",
+      allDone: "🎉 当前范围内所有题目已全部评完！可以点击右上角「导出结果」。",
+      copied: "已复制 JSON 到剪贴板",
+      imported: "已成功导入进度",
+      importErr: "导入失败：文件格式或数据集校验不匹配",
+      needRater: "请先在顶部输入你的评审编号（如 R1 或姓名缩写）",
+      loading: "正在加载盲评题库...",
+      loadErr: "加载 data.json 失败，请刷新重试。"
+    },
+    en: {
+      title: "QA Factual Evaluation Bench",
+      raterLbl: "Rater ID",
+      raterPh: "e.g. R1 / initials",
+      batchLbl: "Scope",
+      optAll: "All (1–100)",
+      optB1: "Batch 1 (1–50)",
+      optB2: "Batch 2 (51–100)",
+      exportBtn: "Export",
+      importBtn: "Import",
+      langBtn: "中文",
+      rubricTitle: "Scoring Rubric (0–3 Factual Accuracy & Coverage)",
+      collapse: "Hide",
+      expand: "Show",
+      kbHint: "Keys: ← Prev · → Next · Enter Next Unrated",
+      r0: "Factually wrong, irrelevant, or refuses/fails to answer.",
+      r1: "Partially relevant, but misses core reference facts or has notable errors.",
+      r2: "Mostly accurate and addresses the question with minor omissions.",
+      r3: "Accurate, complete, and consistent with core reference facts.",
+      rubricNote: "<strong>Instructions:</strong> Responses are strictly blinded and A/B order is randomized. Rate <strong>only factual accuracy and reference-fact coverage</strong> — do not reward length or formatting alone; a concise, accurate answer deserves a 3. Progress auto-saves locally in your browser.",
+      qLbl: "Question",
+      refLbl: "Reference Answer",
+      unrated: "Unrated",
+      rated: "Rated ✓",
+      autosave: "Auto-saved locally",
+      saLbl: "Score A:",
+      sbLbl: "Score B:",
+      wLbl: "Winner:",
+      wA: "A Better",
+      wT: "Tie",
+      wB: "B Better",
+      notePh: "Optional note (e.g., noisy reference, truncated answer)",
+      warnInconsistent: "⚠️ Score and winner disagree — please check",
+      prev: "← Prev",
+      nextUnrated: "Next Unrated ↵",
+      next: "Next →",
+      gridTitle: "Item Navigator",
+      close: "Close",
+      onlyUnrated: "Unrated only",
+      expTitle: "Export Ratings",
+      dlJson: "Download JSON (Recommended)",
+      dlCsv: "Download CSV",
+      copyJson: "Copy JSON to Clipboard",
+      expHint: "Send the downloaded JSON file (or copied text) back to the study organizer.",
+      allDone: "🎉 All items in the current scope are rated! Click Export in the top bar.",
+      copied: "Copied JSON to clipboard",
+      imported: "Progress imported successfully",
+      importErr: "Import failed: invalid format or dataset checksum mismatch",
+      needRater: "Please enter a Rater ID in the top bar first (e.g., R1)",
+      loading: "Loading blind evaluation items...",
+      loadErr: "Failed to load data.json. Please refresh."
+    }
+  };
+
+  let state = {
+    lang: localStorage.getItem("qa_eval_lang") || "zh",
+    dataset: null,
+    raterId: localStorage.getItem("qa_eval_rater_id") || "",
+    batch: "all",
+    visibleIdx: 0,
+    ratings: {},
+    rubricOpen: true,
+    itemEnterTs: Date.now()
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function t(key) { return I18N[state.lang][key] || key; }
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function storageKey() {
+    const sha = state.dataset ? state.dataset.dataset_sha256.slice(0, 16) : "unknown";
+    return `qa_eval_ratings_${sha}`;
+  }
+
+  function saveLocal() {
+    if (!state.dataset) return;
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(state.ratings));
+      localStorage.setItem("qa_eval_rater_id", state.raterId);
+      localStorage.setItem("qa_eval_lang", state.lang);
+    } catch (e) {
+      console.warn("localStorage save error:", e);
+    }
+  }
+
+  function loadLocal() {
+    if (!state.dataset) return;
+    try {
+      const raw = localStorage.getItem(storageKey());
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") state.ratings = parsed;
+      }
+    } catch (e) {
+      console.warn("localStorage load error:", e);
+    }
+  }
+
+  function getVisibleItems() {
+    if (!state.dataset) return [];
+    const items = state.dataset.items;
+    if (state.batch === "1") return items.slice(0, 50);
+    if (state.batch === "2") return items.slice(50);
+    return items;
+  }
+
+  function isComplete(r) {
+    return r && Number.isInteger(r.score_A) && Number.isInteger(r.score_B) && (r.winner === "A" || r.winner === "B" || r.winner === "tie");
+  }
+
+  function isInconsistent(r) {
+    if (!isComplete(r)) return false;
+    if (r.score_A > r.score_B && r.winner !== "A") return true;
+    if (r.score_B > r.score_A && r.winner !== "B") return true;
+    return false;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function renderRichText(raw) {
+    const safe = escapeHtml(String(raw || "").trim());
+    if (!safe) return "<p><em>[EMPTY RESPONSE]</em></p>";
+    const lines = safe.split(/\r?\n/);
+    let html = [];
+    let inUl = false;
+    let inOl = false;
+
+    const fmtInline = (s) => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    const closeLists = () => {
+      if (inUl) { html.push("</ul>"); inUl = false; }
+      if (inOl) { html.push("</ol>"); inOl = false; }
+    };
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) {
+        closeLists();
+        continue;
+      }
+      const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+      const olMatch = trimmed.match(/^\d+[.)]\s+(.*)$/);
+      if (ulMatch) {
+        if (inOl) { html.push("</ol>"); inOl = false; }
+        if (!inUl) { html.push("<ul>"); inUl = true; }
+        html.push(`<li>${fmtInline(ulMatch[1])}</li>`);
+      } else if (olMatch) {
+        if (inUl) { html.push("</ul>"); inUl = false; }
+        if (!inOl) { html.push("<ol>"); inOl = true; }
+        html.push(`<li>${fmtInline(olMatch[1])}</li>`);
+      } else {
+        closeLists();
+        html.push(`<p>${fmtInline(trimmed)}</p>`);
+      }
+    }
+    closeLists();
+    return html.join("");
+  }
+
+  function flushTimeForCurrent() {
+    const items = getVisibleItems();
+    const item = items[state.visibleIdx];
+    if (!item) return;
+    const now = Date.now();
+    const delta = Math.min(Math.max(0, now - state.itemEnterTs), 300000);
+    state.itemEnterTs = now;
+    if (delta > 300 && state.ratings[item.id]) {
+      state.ratings[item.id].elapsed_ms = (state.ratings[item.id].elapsed_ms || 0) + delta;
+      saveLocal();
+    }
+  }
+
+  function ensureRecord(id) {
+    if (!state.ratings[id]) {
+      state.ratings[id] = { score_A: null, score_B: null, winner: "", elapsed_ms: 0, note: "" };
+    }
+    return state.ratings[id];
+  }
+
+  function applyLang() {
+    $("t-title").textContent = t("title");
+    $("t-rater-lbl").textContent = t("raterLbl");
+    $("rater-input").placeholder = t("raterPh");
+    $("t-batch-lbl").textContent = t("batchLbl");
+    $("t-opt-all").textContent = t("optAll");
+    $("t-opt-b1").textContent = t("optB1");
+    $("t-opt-b2").textContent = t("optB2");
+    $("btn-export").textContent = t("exportBtn");
+    $("btn-import").textContent = t("importBtn");
+    $("btn-lang").textContent = t("langBtn");
+    $("t-rubric-title").textContent = t("rubricTitle");
+    $("rubric-toggle-hint").textContent = state.rubricOpen ? t("collapse") : t("expand");
+    $("t-kb-hint").textContent = t("kbHint");
+    $("t-r0").textContent = t("r0");
+    $("t-r1").textContent = t("r1");
+    $("t-r2").textContent = t("r2");
+    $("t-r3").textContent = t("r3");
+    $("t-rubric-note").innerHTML = t("rubricNote");
+    $("t-q-lbl").textContent = t("qLbl");
+    $("t-ref-lbl").textContent = t("refLbl");
+    $("autosave-hint").textContent = t("autosave");
+    $("t-sa-lbl").textContent = t("saLbl");
+    $("t-sb-lbl").textContent = t("sbLbl");
+    $("t-w-lbl").textContent = t("wLbl");
+    $("btn-w-a").textContent = t("wA");
+    $("btn-w-t").textContent = t("wT");
+    $("btn-w-b").textContent = t("wB");
+    $("note-input").placeholder = t("notePh");
+    $("consistency-warn").textContent = t("warnInconsistent");
+    $("btn-prev").textContent = t("prev");
+    $("btn-next-unrated").textContent = t("nextUnrated");
+    $("btn-next").textContent = t("next");
+    $("t-grid-title").textContent = t("gridTitle");
+    $("btn-close-grid").textContent = t("close");
+    $("t-only-unrated").textContent = t("onlyUnrated");
+    $("t-exp-title").textContent = t("expTitle");
+    $("btn-close-export").textContent = t("close");
+    $("btn-dl-json").textContent = t("dlJson");
+    $("btn-dl-csv").textContent = t("dlCsv");
+    $("btn-copy-json").textContent = t("copyJson");
+    $("t-exp-hint").textContent = t("expHint");
+    renderCurrent();
+  }
+
+  function updateProgress() {
+    const items = getVisibleItems();
+    const total = items.length;
+    const done = items.filter((it) => isComplete(state.ratings[it.id])).length;
+    $("progress-label").textContent = `${done} / ${total}`;
+    $("progress-fill").style.width = total > 0 ? `${(100 * done / total).toFixed(1)}%` : "0%";
+  }
+
+  function renderCurrent() {
+    if (!state.dataset) return;
+    const items = getVisibleItems();
+    if (!items.length) return;
+    if (state.visibleIdx < 0) state.visibleIdx = 0;
+    if (state.visibleIdx >= items.length) state.visibleIdx = items.length - 1;
+
+    const item = items[state.visibleIdx];
+    const rec = state.ratings[item.id] || { score_A: null, score_B: null, winner: "", note: "" };
+
+    $("item-id-badge").textContent = item.id;
+    $("item-pos-badge").textContent = `${state.visibleIdx + 1} / ${items.length}`;
+    const stBadge = $("item-status-badge");
+    if (isComplete(rec)) {
+      stBadge.textContent = t("rated");
+      stBadge.className = isInconsistent(rec) ? "badge badge-warn" : "badge badge-done";
+    } else {
+      stBadge.textContent = t("unrated");
+      stBadge.className = "badge badge-neutral";
+    }
+
+    $("question-text").textContent = item.question;
+    $("reference-text").textContent = item.reference;
+    $("resp-a-body").innerHTML = renderRichText(item.response_A);
+    $("resp-b-body").innerHTML = renderRichText(item.response_B);
+
+    $("badge-a-score").textContent = Number.isInteger(rec.score_A) ? `${rec.score_A} / 3` : "—";
+    $("badge-b-score").textContent = Number.isInteger(rec.score_B) ? `${rec.score_B} / 3` : "—";
+
+    document.querySelectorAll(".score-btn[data-side='A']").forEach((b) => {
+      b.classList.toggle("active-a", Number(b.dataset.val) === rec.score_A);
+    });
+    document.querySelectorAll(".score-btn[data-side='B']").forEach((b) => {
+      b.classList.toggle("active-b", Number(b.dataset.val) === rec.score_B);
+    });
+    document.querySelectorAll(".score-btn[data-winner]").forEach((b) => {
+      b.classList.toggle("active-w", b.dataset.winner === rec.winner);
+    });
+
+    $("note-input").value = rec.note || "";
+    $("consistency-warn").classList.toggle("hidden", !isInconsistent(rec));
+    $("btn-prev").disabled = state.visibleIdx === 0;
+    $("btn-next").disabled = state.visibleIdx === items.length - 1;
+
+    updateProgress();
+  }
+
+  function gotoIdx(newIdx) {
+    flushTimeForCurrent();
+    state.visibleIdx = newIdx;
+    state.itemEnterTs = Date.now();
+    renderCurrent();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function gotoNextUnrated() {
+    const items = getVisibleItems();
+    for (let offset = 1; offset <= items.length; offset++) {
+      const idx = (state.visibleIdx + offset) % items.length;
+      if (!isComplete(state.ratings[items[idx].id])) {
+        gotoIdx(idx);
+        return;
+      }
+    }
+    showToast(t("allDone"));
+  }
+
+  function renderGrid() {
+    const items = getVisibleItems();
+    const onlyUnrated = $("filter-unrated").checked;
+    const done = items.filter((it) => isComplete(state.ratings[it.id])).length;
+    $("grid-summary").textContent = `${done} / ${items.length} ${t("rated")}`;
+    const container = $("grid-pills");
+    container.innerHTML = "";
+    items.forEach((it, idx) => {
+      const r = state.ratings[it.id];
+      const comp = isComplete(r);
+      if (onlyUnrated && comp) return;
+      const btn = document.createElement("button");
+      btn.className = "pill" + (comp ? " rated" : "") + (isInconsistent(r) ? " inconsistent" : "") + (idx === state.visibleIdx ? " current" : "");
+      btn.textContent = it.id;
+      btn.onclick = () => {
+        $("grid-modal").classList.add("hidden");
+        gotoIdx(idx);
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function buildExportObject() {
+    flushTimeForCurrent();
+    const cleaned = {};
+    for (const it of state.dataset.items) {
+      const r = state.ratings[it.id];
+      if (isComplete(r)) {
+        cleaned[it.id] = {
+          score_A: r.score_A,
+          score_B: r.score_B,
+          winner: r.winner,
+          elapsed_ms: Math.round(r.elapsed_ms || 0),
+          note: (r.note || "").trim()
+        };
+      }
+    }
+    return {
+      schema: "blind_qa_eval_ratings_v1",
+      exported_utc: new Date().toISOString(),
+      dataset_sha256: state.dataset.dataset_sha256,
+      rater_id: (state.raterId || "").trim() || "anonymous",
+      batch_scope: state.batch,
+      n_total_dataset: state.dataset.items.length,
+      n_rated: Object.keys(cleaned).length,
+      ratings: cleaned
+    };
+  }
+
+  function buildExportCsv(expObj) {
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [["rater_id", "dataset_sha256", "blind_id", "score_A", "score_B", "winner", "elapsed_ms", "note"].join(",")];
+    for (const [bid, r] of Object.entries(expObj.ratings)) {
+      rows.push([
+        esc(expObj.rater_id),
+        esc(expObj.dataset_sha256),
+        esc(bid),
+        r.score_A,
+        r.score_B,
+        esc(r.winner),
+        r.elapsed_ms,
+        esc(r.note)
+      ].join(","));
+    }
+    return rows.join("\n") + "\n";
+  }
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function openExportModal() {
+    const items = getVisibleItems();
+    const doneScope = items.filter((it) => isComplete(state.ratings[it.id])).length;
+    const doneAll = state.dataset.items.filter((it) => isComplete(state.ratings[it.id])).length;
+    const incons = state.dataset.items.filter((it) => isInconsistent(state.ratings[it.id])).length;
+    const rid = (state.raterId || "").trim();
+    const lines = [
+      `<strong>${t("raterLbl")}:</strong> ${rid ? escapeHtml(rid) : `<span style="color:var(--red)">(${t("needRater")})</span>`}`,
+      `<strong>${t("batchLbl")}:</strong> ${doneScope} / ${items.length} &nbsp;|&nbsp; <strong>Total:</strong> ${doneAll} / ${state.dataset.items.length}`
+    ];
+    if (incons > 0) {
+      lines.push(`<span style="color:var(--amber-text)">⚠️ ${incons} item(s) have score/winner disagreement.</span>`);
+    }
+    $("export-stats").innerHTML = lines.join("<br>");
+    $("export-modal").classList.remove("hidden");
+  }
+
+  // Event wiring
+  $("rater-input").addEventListener("input", (e) => {
+    state.raterId = e.target.value;
+    saveLocal();
+  });
+
+  $("batch-select").addEventListener("change", (e) => {
+    flushTimeForCurrent();
+    state.batch = e.target.value;
+    state.visibleIdx = 0;
+    state.itemEnterTs = Date.now();
+    renderCurrent();
+  });
+
+  $("btn-lang").addEventListener("click", () => {
+    state.lang = state.lang === "zh" ? "en" : "zh";
+    saveLocal();
+    applyLang();
+  });
+
+  $("rubric-toggle").addEventListener("click", () => {
+    state.rubricOpen = !state.rubricOpen;
+    $("rubric-body").classList.toggle("hidden", !state.rubricOpen);
+    $("rubric-toggle-hint").textContent = state.rubricOpen ? t("collapse") : t("expand");
+  });
+
+  document.querySelectorAll(".score-btn[data-side]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const items = getVisibleItems();
+      const item = items[state.visibleIdx];
+      if (!item) return;
+      const rec = ensureRecord(item.id);
+      const side = btn.dataset.side;
+      const val = Number(btn.dataset.val);
+      if (side === "A") rec.score_A = val;
+      else rec.score_B = val;
+      // Auto-sync winner whenever both scores exist
+      if (Number.isInteger(rec.score_A) && Number.isInteger(rec.score_B)) {
+        if (rec.score_A > rec.score_B) rec.winner = "A";
+        else if (rec.score_B > rec.score_A) rec.winner = "B";
+        else if (!rec.winner) rec.winner = "tie";
+        else rec.winner = "tie";
+      }
+      saveLocal();
+      renderCurrent();
+    });
+  });
+
+  document.querySelectorAll(".score-btn[data-winner]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const items = getVisibleItems();
+      const item = items[state.visibleIdx];
+      if (!item) return;
+      const rec = ensureRecord(item.id);
+      rec.winner = btn.dataset.winner;
+      saveLocal();
+      renderCurrent();
+    });
+  });
+
+  $("note-input").addEventListener("input", (e) => {
+    const items = getVisibleItems();
+    const item = items[state.visibleIdx];
+    if (!item) return;
+    const rec = ensureRecord(item.id);
+    rec.note = e.target.value;
+    saveLocal();
+  });
+
+  $("btn-prev").addEventListener("click", () => { if (state.visibleIdx > 0) gotoIdx(state.visibleIdx - 1); });
+  $("btn-next").addEventListener("click", () => {
+    const items = getVisibleItems();
+    if (state.visibleIdx < items.length - 1) gotoIdx(state.visibleIdx + 1);
+  });
+  $("btn-next-unrated").addEventListener("click", gotoNextUnrated);
+
+  $("btn-grid").addEventListener("click", () => { renderGrid(); $("grid-modal").classList.remove("hidden"); });
+  $("btn-close-grid").addEventListener("click", () => $("grid-modal").classList.add("hidden"));
+  $("filter-unrated").addEventListener("change", renderGrid);
+  $("grid-modal").addEventListener("click", (e) => { if (e.target === $("grid-modal")) $("grid-modal").classList.add("hidden"); });
+
+  $("btn-export").addEventListener("click", openExportModal);
+  $("btn-close-export").addEventListener("click", () => $("export-modal").classList.add("hidden"));
+  $("export-modal").addEventListener("click", (e) => { if (e.target === $("export-modal")) $("export-modal").classList.add("hidden"); });
+
+  $("btn-dl-json").addEventListener("click", () => {
+    if (!(state.raterId || "").trim()) { showToast(t("needRater")); $("rater-input").focus(); return; }
+    const exp = buildExportObject();
+    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
+    const safeRater = exp.rater_id.replace(/[^a-zA-Z0-9_\-\u4e00-\u9fa5]/g, "_");
+    downloadFile(JSON.stringify(exp, null, 2) + "\n", `qa_ratings_${safeRater}_${stamp}.json`, "application/json");
+  });
+
+  $("btn-dl-csv").addEventListener("click", () => {
+    if (!(state.raterId || "").trim()) { showToast(t("needRater")); $("rater-input").focus(); return; }
+    const exp = buildExportObject();
+    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
+    const safeRater = exp.rater_id.replace(/[^a-zA-Z0-9_\-\u4e00-\u9fa5]/g, "_");
+    downloadFile(buildExportCsv(exp), `qa_ratings_${safeRater}_${stamp}.csv`, "text/csv;charset=utf-8");
+  });
+
+  $("btn-copy-json").addEventListener("click", async () => {
+    if (!(state.raterId || "").trim()) { showToast(t("needRater")); $("rater-input").focus(); return; }
+    const exp = buildExportObject();
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exp));
+      showToast(t("copied"));
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = JSON.stringify(exp);
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(t("copied"));
+    }
+  });
+
+  $("btn-import").addEventListener("click", () => $("import-file").click());
+  $("import-file").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(String(reader.result));
+        if (!obj || obj.dataset_sha256 !== state.dataset.dataset_sha256 || typeof obj.ratings !== "object") {
+          throw new Error("mismatch");
+        }
+        Object.assign(state.ratings, obj.ratings);
+        if (obj.rater_id && !state.raterId) {
+          state.raterId = obj.rater_id;
+          $("rater-input").value = state.raterId;
+        }
+        saveLocal();
+        renderCurrent();
+        showToast(t("imported"));
+      } catch {
+        showToast(t("importErr"));
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (!$("grid-modal").classList.contains("hidden") || !$("export-modal").classList.contains("hidden")) {
+      if (e.key === "Escape") {
+        $("grid-modal").classList.add("hidden");
+        $("export-modal").classList.add("hidden");
+      }
+      return;
+    }
+    if (e.key === "ArrowLeft") {
+      if (state.visibleIdx > 0) gotoIdx(state.visibleIdx - 1);
+    } else if (e.key === "ArrowRight") {
+      const items = getVisibleItems();
+      if (state.visibleIdx < items.length - 1) gotoIdx(state.visibleIdx + 1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      gotoNextUnrated();
+    }
+  });
+
+  async function init() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("lang") === "en" || params.get("lang") === "zh") state.lang = params.get("lang");
+    if (params.get("rater")) state.raterId = params.get("rater");
+    if (params.get("batch") === "1" || params.get("batch") === "2") state.batch = params.get("batch");
+
+    $("rater-input").value = state.raterId;
+    $("batch-select").value = state.batch;
+    applyLang();
+
+    const sc = $("status-card");
+    sc.textContent = t("loading");
+    sc.classList.remove("hidden");
+
+    try {
+      const resp = await fetch("./data.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      state.dataset = await resp.json();
+      loadLocal();
+      sc.classList.add("hidden");
+      $("eval-area").classList.remove("hidden");
+      $("dock").classList.remove("hidden");
+
+      // Start at the first unrated item in current scope
+      const items = getVisibleItems();
+      const firstUnrated = items.findIndex((it) => !isComplete(state.ratings[it.id]));
+      state.visibleIdx = firstUnrated >= 0 ? firstUnrated : 0;
+      state.itemEnterTs = Date.now();
+      renderCurrent();
+    } catch (err) {
+      console.error(err);
+      sc.textContent = t("loadErr");
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
