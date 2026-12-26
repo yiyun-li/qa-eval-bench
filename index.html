@@ -25,7 +25,6 @@
       --green: #16a34a;
       --green-soft: #dcfce7;
       --red: #dc2626;
-      --red-soft: #fee2e2;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
       --radius: 12px;
@@ -42,7 +41,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -58,7 +56,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       justify-content: space-between;
     }
     .brand {
@@ -100,7 +98,7 @@
       font-size: 13px;
       font-weight: 600;
       outline: none;
-      width: 92px;
+      width: 90px;
     }
     .input-chip select { width: auto; cursor: pointer; }
     .btn {
@@ -133,12 +131,32 @@
     }
     .btn-success:hover { background: #15803d; border-color: #15803d; }
 
-    /* Progress bar strip */
-    .progress-track {
-      height: 3px;
-      background: var(--border);
-      width: 100%;
+    /* Segmented control for content language */
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
     }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .progress-track { height: 3px; background: var(--border); width: 100%; }
     .progress-fill {
       height: 100%;
       background: linear-gradient(90deg, var(--primary), var(--teal));
@@ -146,7 +164,6 @@
       transition: width 0.25s ease;
     }
 
-    /* Main Container */
     .container {
       max-width: 1240px;
       margin: 16px auto 150px;
@@ -164,7 +181,6 @@
       padding: 16px 18px;
     }
 
-    /* Rubric */
     .rubric-header {
       display: flex;
       align-items: center;
@@ -217,7 +233,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Item Header + Question + Reference */
     .item-meta {
       display: flex;
       align-items: center;
@@ -253,10 +268,29 @@
       font-size: 17px;
       font-weight: 700;
       color: var(--text);
-      margin: 0 0 14px;
+      margin: 0 0 8px;
       white-space: pre-wrap;
     }
+    .orig-sub {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .orig-sub-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
     .reference-box {
+      margin-top: 12px;
       background: var(--amber-bg);
       border: 1px solid var(--amber-border);
       border-radius: 10px;
@@ -268,8 +302,12 @@
       color: #451a03;
       white-space: pre-wrap;
     }
+    .reference-box .orig-sub {
+      background: rgba(255, 255, 255, 0.65);
+      border-color: #f59e0b;
+      color: #78350f;
+    }
 
-    /* Responses Side-by-Side */
     .responses-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -293,6 +331,7 @@
       justify-content: space-between;
       font-weight: 700;
       font-size: 14px;
+      gap: 8px;
     }
     .resp-header.side-a { background: var(--primary-soft); color: var(--primary); }
     .resp-header.side-b { background: var(--teal-soft); color: var(--teal); }
@@ -300,15 +339,27 @@
       padding: 15px 17px;
       font-size: 14.5px;
       color: var(--text);
-      line-height: 1.68;
+      line-height: 1.72;
       overflow-wrap: anywhere;
     }
     .resp-body p { margin: 0 0 10px; }
     .resp-body p:last-child { margin-bottom: 0; }
     .resp-body ul, .resp-body ol { margin: 4px 0 10px; padding-left: 22px; }
     .resp-body li { margin-bottom: 4px; }
+    .orig-details {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+    .orig-details summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-subtle);
+      user-select: none;
+    }
+    .orig-details summary:hover { color: var(--primary); }
 
-    /* Sticky Bottom Rating Dock */
     .dock {
       position: fixed;
       left: 0;
@@ -341,11 +392,7 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-    .rating-label {
-      font-size: 13px;
-      font-weight: 700;
-      margin-right: 2px;
-    }
+    .rating-label { font-size: 13px; font-weight: 700; margin-right: 2px; }
     .rating-label.side-a { color: var(--primary); }
     .rating-label.side-b { color: var(--teal); }
     .score-btn {
@@ -362,21 +409,9 @@
       padding: 0 10px;
     }
     .score-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
-    .score-btn.active-a {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .score-btn.active-b {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: #fff;
-    }
-    .score-btn.active-w {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #fff;
-    }
+    .score-btn.active-a { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .score-btn.active-b { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .score-btn.active-w { background: #0f172a; border-color: #0f172a; color: #fff; }
     .note-input {
       flex: 1 1 220px;
       min-width: 180px;
@@ -399,7 +434,6 @@
       border-radius: 6px;
     }
 
-    /* Modals (Navigator Grid + Export) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -456,11 +490,7 @@
       font-size: 13.5px;
       margin-bottom: 14px;
     }
-    .export-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .export-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .toast {
       position: fixed;
       top: 66px;
@@ -501,7 +531,7 @@
     <div class="controls">
       <label class="input-chip" title="Rater ID">
         <span id="t-rater-lbl">评审编号</span>
-        <input id="rater-input" type="text" placeholder="如 R1 / 张三" maxlength="32" />
+        <input id="rater-input" type="text" placeholder="如 R1 / 缩写" maxlength="32" />
       </label>
       <label class="input-chip">
         <span id="t-batch-lbl">范围</span>
@@ -511,9 +541,12 @@
           <option value="2" id="t-opt-b2">下半场 (51–100)</option>
         </select>
       </label>
-      <button class="btn" id="btn-grid">
-        <span id="progress-label">0 / 100</span>
-      </button>
+      <div class="seg-group" id="content-mode-group" title="题目与回答显示语言">
+        <button class="seg-btn active" data-cmode="zh" id="btn-cm-zh">中文</button>
+        <button class="seg-btn" data-cmode="both" id="btn-cm-both">中英对照</button>
+        <button class="seg-btn" data-cmode="en" id="btn-cm-en">英文原文</button>
+      </div>
+      <button class="btn" id="btn-grid"><span id="progress-label">0 / 100</span></button>
       <button class="btn btn-success" id="btn-export">导出结果</button>
       <button class="btn" id="btn-import">导入进度</button>
       <input id="import-file" type="file" accept=".json" class="hidden" />
@@ -524,7 +557,6 @@
 </div>
 
 <div class="container">
-  <!-- Rubric -->
   <div class="card">
     <div class="rubric-header" id="rubric-toggle">
       <div class="rubric-title">
@@ -541,15 +573,13 @@
         <div class="rubric-item"><span class="rubric-score">3</span><span id="t-r3">准确、完整，与参考答案核心事实一致。</span></div>
       </div>
       <div class="rubric-note" id="t-rubric-note">
-        <strong>注意：</strong>本题库完全盲评，A/B 顺序随机打乱。请<strong>只根据事实准确性与参考要点覆盖</strong>打分——不要仅因回答更长、分点更多就给高分；简明但准确的回答同样可以得 3 分。所有进度自动保存在浏览器本地。
+        <strong>注意：</strong>本题库完全盲评，A/B 顺序随机打乱。中文译文均为逐句直译（保留原文所有错误与截断），你可随时点击顶部「中英对照 / 英文原文」或卡片下方「查看英文原文」核对。请<strong>只根据事实准确性与参考要点覆盖</strong>打分——不要仅因回答更长、分点更多就给高分；简明但准确的回答同样可以得 3 分。
       </div>
     </div>
   </div>
 
-  <!-- Loading / Error -->
   <div class="card hidden" id="status-card" style="text-align:center; padding:32px;"></div>
 
-  <!-- Active Item -->
   <div id="eval-area" class="hidden">
     <div class="card" style="margin-bottom:14px;">
       <div class="item-meta">
@@ -558,27 +588,44 @@
           <span class="badge badge-neutral" id="item-pos-badge">1 / 100</span>
           <span class="badge badge-neutral" id="item-status-badge">未评</span>
         </div>
-        <span style="font-size:12px; color:var(--text-subtle);" id="autosave-hint">自动保存已开启</span>
+        <span style="font-size:12px; color:var(--text-subtle);" id="autosave-hint">浏览器本地自动保存</span>
       </div>
-      <div class="section-label" id="t-q-lbl">Question / 问题</div>
+      <div class="section-label" id="t-q-lbl">问题 / Question</div>
       <div class="question-text" id="question-text"></div>
-      <div class="reference-box">
-        <div class="section-label" id="t-ref-lbl">Reference Answer / 参考答案</div>
-        <div class="reference-text" id="reference-text"></div>
+      <div class="orig-sub hidden" id="question-orig-box">
+        <div class="orig-sub-label">Original English</div>
+        <div id="question-orig-text"></div>
       </div>
+      <div class="reference-box">
+        <div class="section-label" id="t-ref-lbl">参考答案 / Reference Answer</div>
+        <div class="reference-text" id="reference-text"></div>
+        <div class="orig-sub hidden" id="ref-orig-box">
+          <div class="orig-sub-label">Original English</div>
+          <div id="ref-orig-text"></div>
+        </div>
+      </div>
+      <details class="orig-details hidden" id="qref-orig-details">
+        <summary id="t-show-orig-q">查看问题与参考答案的英文原文</summary>
+        <div class="orig-sub" style="margin-top:8px;">
+          <div class="orig-sub-label">Question (EN)</div>
+          <div id="q-details-en" style="margin-bottom:8px; white-space:pre-wrap;"></div>
+          <div class="orig-sub-label">Reference (EN)</div>
+          <div id="ref-details-en" style="white-space:pre-wrap;"></div>
+        </div>
+      </details>
     </div>
 
     <div class="responses-grid">
       <div class="resp-card">
         <div class="resp-header side-a">
-          <span>Response A</span>
+          <span id="t-resp-a-hdr">回答 A (Response A)</span>
           <span id="badge-a-score" class="badge badge-neutral">—</span>
         </div>
         <div class="resp-body" id="resp-a-body"></div>
       </div>
       <div class="resp-card">
         <div class="resp-header side-b">
-          <span>Response B</span>
+          <span id="t-resp-b-hdr">回答 B (Response B)</span>
           <span id="badge-b-score" class="badge badge-neutral">—</span>
         </div>
         <div class="resp-body" id="resp-b-body"></div>
@@ -587,7 +634,6 @@
   </div>
 </div>
 
-<!-- Sticky Rating Dock -->
 <div class="dock hidden" id="dock">
   <div class="dock-inner">
     <div class="dock-row">
@@ -614,7 +660,7 @@
     </div>
     <div class="dock-row">
       <input class="note-input" id="note-input" type="text" placeholder="可选备注（如：参考答案有误、回答截断等）" maxlength="200" />
-      <span class="warn-inline hidden" id="consistency-warn">⚠️ 分数与胜负不一致，请确认</span>
+      <span class="warn-inline hidden" id="consistency-warn">⚠️ 分数与胜负方向不一致，请确认</span>
       <div style="display:flex; gap:8px; margin-left:auto;">
         <button class="btn" id="btn-prev">← 上一题</button>
         <button class="btn btn-primary" id="btn-next-unrated">下一未评题 ↵</button>
@@ -624,7 +670,6 @@
   </div>
 </div>
 
-<!-- Navigator Modal -->
 <div class="modal-backdrop hidden" id="grid-modal">
   <div class="modal">
     <div class="modal-header">
@@ -641,7 +686,6 @@
   </div>
 </div>
 
-<!-- Export Modal -->
 <div class="modal-backdrop hidden" id="export-modal">
   <div class="modal">
     <div class="modal-header">
@@ -675,6 +719,9 @@
       optAll: "全部 (1–100)",
       optB1: "上半场 (1–50)",
       optB2: "下半场 (51–100)",
+      cmZh: "中文",
+      cmBoth: "中英对照",
+      cmEn: "英文原文",
       exportBtn: "导出结果",
       importBtn: "导入进度",
       langBtn: "EN",
@@ -686,9 +733,13 @@
       r1: "部分相关，但遗漏参考答案的核心事实，或含明显事实错误。",
       r2: "基本准确并切中问题，仅有次要遗漏。",
       r3: "准确、完整，与参考答案核心事实一致。",
-      rubricNote: "<strong>注意：</strong>本题库完全盲评，A/B 顺序随机打乱。请<strong>只根据事实准确性与参考要点覆盖</strong>打分——不要仅因回答更长、分点更多就给高分；简明但准确的回答同样可以得 3 分。所有进度自动保存在浏览器本地。",
-      qLbl: "Question / 问题",
-      refLbl: "Reference Answer / 参考答案",
+      rubricNote: "<strong>注意：</strong>本题库完全盲评，A/B 顺序随机打乱。中文译文均为逐句直译（保留原文所有错误与截断），你可随时点击顶部「中英对照 / 英文原文」或卡片下方「查看英文原文」核对。请<strong>只根据事实准确性与参考要点覆盖</strong>打分——不要仅因回答更长、分点更多就给高分；简明但准确的回答同样可以得 3 分。",
+      qLbl: "问题 / Question",
+      refLbl: "参考答案 / Reference Answer",
+      showOrigQ: "查看问题与参考答案的英文原文",
+      showOrigResp: "查看英文原文",
+      respAHdr: "回答 A (Response A)",
+      respBHdr: "回答 B (Response B)",
       unrated: "未评",
       rated: "已评 ✓",
       autosave: "浏览器本地自动保存",
@@ -716,7 +767,7 @@
       imported: "已成功导入进度",
       importErr: "导入失败：文件格式或数据集校验不匹配",
       needRater: "请先在顶部输入你的评审编号（如 R1 或姓名缩写）",
-      loading: "正在加载盲评题库...",
+      loading: "正在加载盲评题库与中文译文...",
       loadErr: "加载 data.json 失败，请刷新重试。"
     },
     en: {
@@ -727,6 +778,9 @@
       optAll: "All (1–100)",
       optB1: "Batch 1 (1–50)",
       optB2: "Batch 2 (51–100)",
+      cmZh: "Chinese",
+      cmBoth: "Bilingual",
+      cmEn: "English",
       exportBtn: "Export",
       importBtn: "Import",
       langBtn: "中文",
@@ -738,9 +792,13 @@
       r1: "Partially relevant, but misses core reference facts or has notable errors.",
       r2: "Mostly accurate and addresses the question with minor omissions.",
       r3: "Accurate, complete, and consistent with core reference facts.",
-      rubricNote: "<strong>Instructions:</strong> Responses are strictly blinded and A/B order is randomized. Rate <strong>only factual accuracy and reference-fact coverage</strong> — do not reward length or formatting alone; a concise, accurate answer deserves a 3. Progress auto-saves locally in your browser.",
+      rubricNote: "<strong>Instructions:</strong> Responses are strictly blinded and A/B order is randomized. Chinese translations are literal and preserve any original errors or truncations; toggle Bilingual or English anytime to verify verbatim text. Rate <strong>only factual accuracy and reference-fact coverage</strong> — do not reward length or formatting alone.",
       qLbl: "Question",
       refLbl: "Reference Answer",
+      showOrigQ: "Show original English question & reference",
+      showOrigResp: "Show original English",
+      respAHdr: "Response A",
+      respBHdr: "Response B",
       unrated: "Unrated",
       rated: "Rated ✓",
       autosave: "Auto-saved locally",
@@ -775,7 +833,9 @@
 
   let state = {
     lang: localStorage.getItem("qa_eval_lang") || "zh",
+    contentMode: localStorage.getItem("qa_eval_content_mode") || "zh",
     dataset: null,
+    zhMap: null,
     raterId: localStorage.getItem("qa_eval_rater_id") || "",
     batch: "all",
     visibleIdx: 0,
@@ -785,7 +845,6 @@
   };
 
   const $ = (id) => document.getElementById(id);
-
   function t(key) { return I18N[state.lang][key] || key; }
 
   function showToast(msg) {
@@ -807,6 +866,7 @@
       localStorage.setItem(storageKey(), JSON.stringify(state.ratings));
       localStorage.setItem("qa_eval_rater_id", state.raterId);
       localStorage.setItem("qa_eval_lang", state.lang);
+      localStorage.setItem("qa_eval_content_mode", state.contentMode);
     } catch (e) {
       console.warn("localStorage save error:", e);
     }
@@ -869,12 +929,9 @@
 
     for (const line of lines) {
       const trimmed = line.trim();
-      if (!trimmed) {
-        closeLists();
-        continue;
-      }
+      if (!trimmed) { closeLists(); continue; }
       const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
-      const olMatch = trimmed.match(/^\d+[.)]\s+(.*)$/);
+      const olMatch = trimmed.match(/^\d+[.)、]\s*(.*)$/);
       if (ulMatch) {
         if (inOl) { html.push("</ol>"); inOl = false; }
         if (!inUl) { html.push("<ul>"); inUl = true; }
@@ -890,6 +947,21 @@
     }
     closeLists();
     return html.join("");
+  }
+
+  function renderResponsePanel(enText, zhText) {
+    const hasZh = Boolean(zhText && zhText.trim());
+    const mode = hasZh ? state.contentMode : "en";
+    if (mode === "en") {
+      return renderRichText(enText);
+    }
+    if (mode === "both") {
+      return renderRichText(zhText) +
+        `<div class="orig-sub"><div class="orig-sub-label">Original English</div>${renderRichText(enText)}</div>`;
+    }
+    // mode === "zh" with clean collapsible original English verifier
+    return renderRichText(zhText) +
+      `<details class="orig-details"><summary>${escapeHtml(t("showOrigResp"))}</summary><div class="orig-sub">${renderRichText(enText)}</div></details>`;
   }
 
   function flushTimeForCurrent() {
@@ -912,6 +984,12 @@
     return state.ratings[id];
   }
 
+  function syncContentModeButtons() {
+    document.querySelectorAll(".seg-btn[data-cmode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.cmode === state.contentMode);
+    });
+  }
+
   function applyLang() {
     $("t-title").textContent = t("title");
     $("t-rater-lbl").textContent = t("raterLbl");
@@ -920,6 +998,9 @@
     $("t-opt-all").textContent = t("optAll");
     $("t-opt-b1").textContent = t("optB1");
     $("t-opt-b2").textContent = t("optB2");
+    $("btn-cm-zh").textContent = t("cmZh");
+    $("btn-cm-both").textContent = t("cmBoth");
+    $("btn-cm-en").textContent = t("cmEn");
     $("btn-export").textContent = t("exportBtn");
     $("btn-import").textContent = t("importBtn");
     $("btn-lang").textContent = t("langBtn");
@@ -933,6 +1014,9 @@
     $("t-rubric-note").innerHTML = t("rubricNote");
     $("t-q-lbl").textContent = t("qLbl");
     $("t-ref-lbl").textContent = t("refLbl");
+    $("t-show-orig-q").textContent = t("showOrigQ");
+    $("t-resp-a-hdr").textContent = t("respAHdr");
+    $("t-resp-b-hdr").textContent = t("respBHdr");
     $("autosave-hint").textContent = t("autosave");
     $("t-sa-lbl").textContent = t("saLbl");
     $("t-sb-lbl").textContent = t("sbLbl");
@@ -954,6 +1038,7 @@
     $("btn-dl-csv").textContent = t("dlCsv");
     $("btn-copy-json").textContent = t("copyJson");
     $("t-exp-hint").textContent = t("expHint");
+    syncContentModeButtons();
     renderCurrent();
   }
 
@@ -973,6 +1058,9 @@
     if (state.visibleIdx >= items.length) state.visibleIdx = items.length - 1;
 
     const item = items[state.visibleIdx];
+    const zh = state.zhMap ? state.zhMap[item.id] : null;
+    const hasZh = Boolean(zh && zh.question_zh);
+    const mode = hasZh ? state.contentMode : "en";
     const rec = state.ratings[item.id] || { score_A: null, score_B: null, winner: "", note: "" };
 
     $("item-id-badge").textContent = item.id;
@@ -986,10 +1074,33 @@
       stBadge.className = "badge badge-neutral";
     }
 
-    $("question-text").textContent = item.question;
-    $("reference-text").textContent = item.reference;
-    $("resp-a-body").innerHTML = renderRichText(item.response_A);
-    $("resp-b-body").innerHTML = renderRichText(item.response_B);
+    if (mode === "en") {
+      $("question-text").textContent = item.question;
+      $("reference-text").textContent = item.reference;
+      $("question-orig-box").classList.add("hidden");
+      $("ref-orig-box").classList.add("hidden");
+      $("qref-orig-details").classList.add("hidden");
+    } else if (mode === "both") {
+      $("question-text").textContent = zh.question_zh;
+      $("reference-text").textContent = zh.reference_zh;
+      $("question-orig-text").textContent = item.question;
+      $("ref-orig-text").textContent = item.reference;
+      $("question-orig-box").classList.remove("hidden");
+      $("ref-orig-box").classList.remove("hidden");
+      $("qref-orig-details").classList.add("hidden");
+    } else {
+      $("question-text").textContent = zh.question_zh;
+      $("reference-text").textContent = zh.reference_zh;
+      $("question-orig-box").classList.add("hidden");
+      $("ref-orig-box").classList.add("hidden");
+      $("q-details-en").textContent = item.question;
+      $("ref-details-en").textContent = item.reference;
+      $("qref-orig-details").open = false;
+      $("qref-orig-details").classList.remove("hidden");
+    }
+
+    $("resp-a-body").innerHTML = renderResponsePanel(item.response_A, zh ? zh.response_A_zh : "");
+    $("resp-b-body").innerHTML = renderResponsePanel(item.response_B, zh ? zh.response_B_zh : "");
 
     $("badge-a-score").textContent = Number.isInteger(rec.score_A) ? `${rec.score_A} / 3` : "—";
     $("badge-b-score").textContent = Number.isInteger(rec.score_B) ? `${rec.score_B} / 3` : "—";
@@ -1046,10 +1157,7 @@
       const btn = document.createElement("button");
       btn.className = "pill" + (comp ? " rated" : "") + (isInconsistent(r) ? " inconsistent" : "") + (idx === state.visibleIdx ? " current" : "");
       btn.textContent = it.id;
-      btn.onclick = () => {
-        $("grid-modal").classList.add("hidden");
-        gotoIdx(idx);
-      };
+      btn.onclick = () => { $("grid-modal").classList.add("hidden"); gotoIdx(idx); };
       container.appendChild(btn);
     });
   }
@@ -1075,6 +1183,7 @@
       dataset_sha256: state.dataset.dataset_sha256,
       rater_id: (state.raterId || "").trim() || "anonymous",
       batch_scope: state.batch,
+      content_display_mode: state.contentMode,
       n_total_dataset: state.dataset.items.length,
       n_rated: Object.keys(cleaned).length,
       ratings: cleaned
@@ -1086,14 +1195,8 @@
     const rows = [["rater_id", "dataset_sha256", "blind_id", "score_A", "score_B", "winner", "elapsed_ms", "note"].join(",")];
     for (const [bid, r] of Object.entries(expObj.ratings)) {
       rows.push([
-        esc(expObj.rater_id),
-        esc(expObj.dataset_sha256),
-        esc(bid),
-        r.score_A,
-        r.score_B,
-        esc(r.winner),
-        r.elapsed_ms,
-        esc(r.note)
+        esc(expObj.rater_id), esc(expObj.dataset_sha256), esc(bid),
+        r.score_A, r.score_B, esc(r.winner), r.elapsed_ms, esc(r.note)
       ].join(","));
     }
     return rows.join("\n") + "\n";
@@ -1128,12 +1231,7 @@
     $("export-modal").classList.remove("hidden");
   }
 
-  // Event wiring
-  $("rater-input").addEventListener("input", (e) => {
-    state.raterId = e.target.value;
-    saveLocal();
-  });
-
+  $("rater-input").addEventListener("input", (e) => { state.raterId = e.target.value; saveLocal(); });
   $("batch-select").addEventListener("change", (e) => {
     flushTimeForCurrent();
     state.batch = e.target.value;
@@ -1141,13 +1239,19 @@
     state.itemEnterTs = Date.now();
     renderCurrent();
   });
-
+  document.querySelectorAll(".seg-btn[data-cmode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.contentMode = btn.dataset.cmode;
+      saveLocal();
+      syncContentModeButtons();
+      renderCurrent();
+    });
+  });
   $("btn-lang").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
     saveLocal();
     applyLang();
   });
-
   $("rubric-toggle").addEventListener("click", () => {
     state.rubricOpen = !state.rubricOpen;
     $("rubric-body").classList.toggle("hidden", !state.rubricOpen);
@@ -1160,15 +1264,12 @@
       const item = items[state.visibleIdx];
       if (!item) return;
       const rec = ensureRecord(item.id);
-      const side = btn.dataset.side;
       const val = Number(btn.dataset.val);
-      if (side === "A") rec.score_A = val;
+      if (btn.dataset.side === "A") rec.score_A = val;
       else rec.score_B = val;
-      // Auto-sync winner whenever both scores exist
       if (Number.isInteger(rec.score_A) && Number.isInteger(rec.score_B)) {
         if (rec.score_A > rec.score_B) rec.winner = "A";
         else if (rec.score_B > rec.score_A) rec.winner = "B";
-        else if (!rec.winner) rec.winner = "tie";
         else rec.winner = "tie";
       }
       saveLocal();
@@ -1192,8 +1293,7 @@
     const items = getVisibleItems();
     const item = items[state.visibleIdx];
     if (!item) return;
-    const rec = ensureRecord(item.id);
-    rec.note = e.target.value;
+    ensureRecord(item.id).note = e.target.value;
     saveLocal();
   });
 
@@ -1297,6 +1397,9 @@
   async function init() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("lang") === "en" || params.get("lang") === "zh") state.lang = params.get("lang");
+    if (params.get("content") === "zh" || params.get("content") === "both" || params.get("content") === "en") {
+      state.contentMode = params.get("content");
+    }
     if (params.get("rater")) state.raterId = params.get("rater");
     if (params.get("batch") === "1" || params.get("batch") === "2") state.batch = params.get("batch");
 
@@ -1309,19 +1412,32 @@
     sc.classList.remove("hidden");
 
     try {
-      const resp = await fetch("./data.json", { cache: "no-store" });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      state.dataset = await resp.json();
+      const [respData, respZh] = await Promise.all([
+        fetch("./data.json", { cache: "no-store" }),
+        fetch("./translations_zh.json", { cache: "no-store" }).catch(() => null)
+      ]);
+      if (!respData.ok) throw new Error(`HTTP ${respData.status}`);
+      state.dataset = await respData.json();
+      if (respZh && respZh.ok) {
+        const zhObj = await respZh.json();
+        if (zhObj && zhObj.dataset_sha256 === state.dataset.dataset_sha256 && zhObj.items) {
+          state.zhMap = zhObj.items;
+        }
+      }
+      if (!state.zhMap) {
+        state.contentMode = "en";
+        $("content-mode-group").classList.add("hidden");
+      }
       loadLocal();
       sc.classList.add("hidden");
       $("eval-area").classList.remove("hidden");
       $("dock").classList.remove("hidden");
 
-      // Start at the first unrated item in current scope
       const items = getVisibleItems();
       const firstUnrated = items.findIndex((it) => !isComplete(state.ratings[it.id]));
       state.visibleIdx = firstUnrated >= 0 ? firstUnrated : 0;
       state.itemEnterTs = Date.now();
+      syncContentModeButtons();
       renderCurrent();
     } catch (err) {
       console.error(err);
