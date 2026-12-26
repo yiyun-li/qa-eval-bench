@@ -547,7 +547,7 @@
         <button class="seg-btn" data-cmode="en" id="btn-cm-en">英文原文</button>
       </div>
       <button class="btn" id="btn-grid"><span id="progress-label">0 / 100</span></button>
-      <button class="btn btn-success" id="btn-export">导出结果</button>
+      <button class="btn btn-success" id="btn-export">提交 / 导出</button>
       <button class="btn" id="btn-import">导入进度</button>
       <input id="import-file" type="file" accept=".json" class="hidden" />
       <button class="btn" id="btn-lang">EN</button>
@@ -689,17 +689,26 @@
 <div class="modal-backdrop hidden" id="export-modal">
   <div class="modal">
     <div class="modal-header">
-      <h3 class="modal-title" id="t-exp-title">导出评分结果</h3>
+      <h3 class="modal-title" id="t-exp-title">提交 / 导出评分结果</h3>
       <button class="btn" id="btn-close-export">关闭</button>
     </div>
     <div class="export-stats" id="export-stats"></div>
+    <div id="cloud-submit-box" style="margin-bottom:14px; padding:12px 14px; border-radius:10px; background:var(--green-soft); border:1px solid #86efac;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-weight:700; font-size:14px; color:#166534;" id="t-cloud-title">直接提交到云端表格（推荐，无需发文件）</div>
+          <div style="font-size:12.5px; color:#15803d;" id="cloud-status-text">点击右侧按钮即可自动保存全部已完成评分。</div>
+        </div>
+        <button class="btn btn-success" id="btn-submit-cloud">一键提交到云端</button>
+      </div>
+    </div>
     <div class="export-actions">
-      <button class="btn btn-primary" id="btn-dl-json">下载 JSON（推荐）</button>
+      <button class="btn btn-primary" id="btn-dl-json">下载 JSON 备份</button>
       <button class="btn" id="btn-dl-csv">下载 CSV</button>
       <button class="btn" id="btn-copy-json">复制 JSON 到剪贴板</button>
     </div>
     <p style="font-size:12.5px; color:var(--text-subtle); margin-top:12px;" id="t-exp-hint">
-      请将下载的 JSON 文件（或复制的文本）发回给实验组织者即可自动汇总分析。
+      点击「一键提交到云端」后结果会自动写入组织者的 Google Sheet；如遇网络受限，也可下载 JSON 文件发回作为备份。
     </p>
   </div>
 </div>
@@ -709,6 +718,9 @@
 <script>
 (function () {
   "use strict";
+
+  // Paste your deployed Google Apps Script Web App URL (ending in /exec) here:
+  const DEFAULT_SUBMIT_URL = "";
 
   const I18N = {
     zh: {
@@ -722,7 +734,7 @@
       cmZh: "中文",
       cmBoth: "中英对照",
       cmEn: "英文原文",
-      exportBtn: "导出结果",
+      exportBtn: "提交 / 导出",
       importBtn: "导入进度",
       langBtn: "EN",
       rubricTitle: "评分标准（0–3 分事实准确度与要点覆盖）",
@@ -757,12 +769,21 @@
       gridTitle: "题目导航",
       close: "关闭",
       onlyUnrated: "仅显示未评",
-      expTitle: "导出评分结果",
-      dlJson: "下载 JSON（推荐）",
+      expTitle: "提交 / 导出评分结果",
+      cloudTitle: "直接提交到云端表格（推荐，无需发文件）",
+      cloudReady: "点击右侧按钮即可自动保存全部已完成评分。",
+      cloudUnconfigured: "尚未绑定 Google Sheet 提交地址，请先使用下方「下载 JSON 备份」或由组织者填入 /exec 地址。",
+      cloudBtn: "一键提交到云端",
+      cloudSending: "正在提交...",
+      cloudSuccess: "✅ 已成功提交到 Google Sheet！",
+      cloudSentNoCors: "✅ 已发送至 Google Sheet（浏览器限制回读状态；建议同时留一份 JSON 备份）。",
+      cloudFail: "提交失败，请检查网络或点击下方「下载 JSON 备份」发给组织者。",
+      noRatedYet: "请至少完成 1 道题的完整打分后再提交。",
+      dlJson: "下载 JSON 备份",
       dlCsv: "下载 CSV",
       copyJson: "复制 JSON 到剪贴板",
-      expHint: "请将下载的 JSON 文件（或复制的文本）发回给实验组织者即可汇总统计。",
-      allDone: "🎉 当前范围内所有题目已全部评完！可以点击右上角「导出结果」。",
+      expHint: "点击「一键提交到云端」后结果会自动写入组织者的 Google Sheet；如遇网络受限，也可下载 JSON 文件发回作为备份。",
+      allDone: "🎉 当前范围内所有题目已全部评完！可以点击右上角「提交 / 导出」。",
       copied: "已复制 JSON 到剪贴板",
       imported: "已成功导入进度",
       importErr: "导入失败：文件格式或数据集校验不匹配",
@@ -781,7 +802,7 @@
       cmZh: "Chinese",
       cmBoth: "Bilingual",
       cmEn: "English",
-      exportBtn: "Export",
+      exportBtn: "Submit / Export",
       importBtn: "Import",
       langBtn: "中文",
       rubricTitle: "Scoring Rubric (0–3 Factual Accuracy & Coverage)",
@@ -816,12 +837,21 @@
       gridTitle: "Item Navigator",
       close: "Close",
       onlyUnrated: "Unrated only",
-      expTitle: "Export Ratings",
-      dlJson: "Download JSON (Recommended)",
+      expTitle: "Submit / Export Ratings",
+      cloudTitle: "Submit Directly to Google Sheet (Recommended)",
+      cloudReady: "Click Submit to save all completed ratings automatically.",
+      cloudUnconfigured: "No Google Sheet endpoint configured yet. Download JSON below or ask organizer to set the /exec URL.",
+      cloudBtn: "Submit to Cloud",
+      cloudSending: "Submitting...",
+      cloudSuccess: "✅ Submitted to Google Sheet!",
+      cloudSentNoCors: "✅ Sent to Google Sheet (response opaque due to CORS; keeping a JSON backup is optional).",
+      cloudFail: "Submission failed — please download the JSON backup below.",
+      noRatedYet: "Please rate at least 1 item before submitting.",
+      dlJson: "Download JSON Backup",
       dlCsv: "Download CSV",
       copyJson: "Copy JSON to Clipboard",
-      expHint: "Send the downloaded JSON file (or copied text) back to the study organizer.",
-      allDone: "🎉 All items in the current scope are rated! Click Export in the top bar.",
+      expHint: "Click Submit to Cloud to send ratings directly to Google Sheets, or download JSON as an offline backup.",
+      allDone: "🎉 All items in the current scope are rated! Click Submit / Export in the top bar.",
       copied: "Copied JSON to clipboard",
       imported: "Progress imported successfully",
       importErr: "Import failed: invalid format or dataset checksum mismatch",
@@ -834,6 +864,7 @@
   let state = {
     lang: localStorage.getItem("qa_eval_lang") || "zh",
     contentMode: localStorage.getItem("qa_eval_content_mode") || "zh",
+    submitUrl: DEFAULT_SUBMIT_URL || localStorage.getItem("qa_eval_submit_url") || "",
     dataset: null,
     zhMap: null,
     raterId: localStorage.getItem("qa_eval_rater_id") || "",
@@ -1033,6 +1064,8 @@
     $("btn-close-grid").textContent = t("close");
     $("t-only-unrated").textContent = t("onlyUnrated");
     $("t-exp-title").textContent = t("expTitle");
+    $("t-cloud-title").textContent = t("cloudTitle");
+    $("btn-submit-cloud").textContent = t("cloudBtn");
     $("btn-close-export").textContent = t("close");
     $("btn-dl-json").textContent = t("dlJson");
     $("btn-dl-csv").textContent = t("dlCsv");
@@ -1228,7 +1261,62 @@
       lines.push(`<span style="color:var(--amber-text)">⚠️ ${incons} item(s) have score/winner disagreement.</span>`);
     }
     $("export-stats").innerHTML = lines.join("<br>");
+    const hasUrl = Boolean((state.submitUrl || "").trim());
+    $("btn-submit-cloud").disabled = !hasUrl;
+    $("cloud-status-text").textContent = hasUrl ? t("cloudReady") : t("cloudUnconfigured");
+    $("cloud-submit-box").style.background = hasUrl ? "var(--green-soft)" : "var(--surface-muted)";
+    $("cloud-submit-box").style.borderColor = hasUrl ? "#86efac" : "var(--border)";
     $("export-modal").classList.remove("hidden");
+  }
+
+  async function submitToCloud() {
+    if (!(state.raterId || "").trim()) { showToast(t("needRater")); $("rater-input").focus(); return; }
+    const url = (state.submitUrl || "").trim();
+    if (!url) { showToast(t("cloudUnconfigured")); return; }
+    const exp = buildExportObject();
+    if (exp.n_rated === 0) { showToast(t("noRatedYet")); return; }
+
+    const btn = $("btn-submit-cloud");
+    const st = $("cloud-status-text");
+    btn.disabled = true;
+    btn.textContent = t("cloudSending");
+    const bodyStr = JSON.stringify(exp);
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: bodyStr
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      let msg = t("cloudSuccess");
+      try {
+        const j = await resp.json();
+        if (j && j.ok === false) throw new Error(j.error || "server rejected");
+      } catch (parseErr) {
+        // Non-JSON 200 still means delivered
+      }
+      st.textContent = `${msg} (${exp.n_rated} items @ ${new Date().toLocaleTimeString()})`;
+      showToast(msg);
+    } catch (err) {
+      // Fallback for Google Apps Script CORS redirect quirk: retry via no-cors POST
+      try {
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: bodyStr
+        });
+        st.textContent = `${t("cloudSentNoCors")} (${exp.n_rated} items @ ${new Date().toLocaleTimeString()})`;
+        showToast(t("cloudSentNoCors"));
+      } catch (err2) {
+        console.error("Cloud submit error:", err, err2);
+        st.textContent = t("cloudFail");
+        showToast(t("cloudFail"));
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("cloudBtn");
+    }
   }
 
   $("rater-input").addEventListener("input", (e) => { state.raterId = e.target.value; saveLocal(); });
@@ -1310,6 +1398,7 @@
   $("grid-modal").addEventListener("click", (e) => { if (e.target === $("grid-modal")) $("grid-modal").classList.add("hidden"); });
 
   $("btn-export").addEventListener("click", openExportModal);
+  $("btn-submit-cloud").addEventListener("click", submitToCloud);
   $("btn-close-export").addEventListener("click", () => $("export-modal").classList.add("hidden"));
   $("export-modal").addEventListener("click", (e) => { if (e.target === $("export-modal")) $("export-modal").classList.add("hidden"); });
 
@@ -1402,6 +1491,10 @@
     }
     if (params.get("rater")) state.raterId = params.get("rater");
     if (params.get("batch") === "1" || params.get("batch") === "2") state.batch = params.get("batch");
+    if (params.get("submit_url")) {
+      state.submitUrl = params.get("submit_url").trim();
+      try { localStorage.setItem("qa_eval_submit_url", state.submitUrl); } catch (e) {}
+    }
 
     $("rater-input").value = state.raterId;
     $("batch-select").value = state.batch;
